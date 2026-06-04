@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Elevate - AI Interview Prep & Practice Bot. Practice real interview questions with built-in timers, voice recognition, self-rating progress trackers, and optional Gemini AI evaluations.">
+    <title>Elevate // AI Interview Prep & Practice Bot</title>
+    
+    <!-- CSS File -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Chart.js CDN for visual analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div id="app-layout">
+        
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar">
+            <div class="brand">
+                <div class="brand-icon">E</div>
+                <div class="brand-title">Elevate</div>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="nav-item active" data-view="dashboard">
+                    <a id="nav-dashboard-link">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-view="practice">
+                    <a id="nav-practice-link">
+                        <i data-lucide="play-circle"></i>
+                        <span>Practice Hub</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-view="history">
+                    <a id="nav-history-link">
+                        <i data-lucide="history"></i>
+                        <span>Session History</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-view="settings">
+                    <a id="nav-settings-link">
+                        <i data-lucide="settings"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-avatar">U</div>
+                <div class="user-info">
+                    <span class="user-name">Guest User</span>
+                    <span class="user-tag">Free Tier</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main View Frame -->
+        <main>
+            <!-- Header bar -->
+            <header>
+                <button class="menu-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">
+                    <i data-lucide="menu"></i>
+                </button>
+                <h1 class="page-title" id="page-current-title">Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn-premium" id="pro-badge-btn">Go Premium</button>
+                </div>
+            </header>
+
+            <!-- 1. DASHBOARD VIEW -->
+            <section class="view-container active" id="view-dashboard">
+                <!-- Metrics Stats Row -->
+                <div class="metrics-grid">
+                    <div class="glass-card metric-card glow-primary" id="stat-sessions-card">
+                        <div class="metric-icon-box">
+                            <i data-lucide="award"></i>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-value" id="stat-total-sessions">0</span>
+                            <span class="metric-label">Completed Sessions</span>
+                        </div>
+                    </div>
+                    <div class="glass-card metric-card glow-accent accent" id="stat-rating-card">
+                        <div class="metric-icon-box">
+                            <i data-lucide="star"></i>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-value" id="stat-avg-rating">0.0</span>
+                            <span class="metric-label">Average Readiness</span>
+                        </div>
+                    </div>
+                    <div class="glass-card metric-card glow-primary" id="stat-questions-card">
+                        <div class="metric-icon-box">
+                            <i data-lucide="help-circle"></i>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-value" id="stat-total-questions">0</span>
+                            <span class="metric-label">Questions Practiced</span>
+                        </div>
+                    </div>
+                    <div class="glass-card metric-card glow-accent success" id="stat-time-card">
+                        <div class="metric-icon-box">
+                            <i data-lucide="clock"></i>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-value" id="stat-total-time">0m</span>
+                            <span class="metric-label">Total Time Spent</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <!-- Progress Chart -->
+                    <div class="glass-card chart-card glow-primary" id="score-trend-container">
+                        <div class="chart-header">
+                            <span class="chart-title">Readiness Score Trend</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="scoreTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Role Distribution Chart -->
+                    <div class="glass-card chart-card glow-accent" id="role-dist-container">
+                        <div class="chart-header">
+                            <span class="chart-title">Practice by Category</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="roleDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strengths & Weaknesses row -->
+                <div class="glass-card glow-primary" id="insights-container">
+                    <div class="chart-header">
+                        <span class="chart-title">Skill Insights & Recommendations</span>
+                    </div>
+                    <div class="strengths-weaknesses">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                            <div>
+                                <h3 style="font-size: 15px; font-weight:700; margin-bottom: 12px; color: var(--color-success);">Your Strengths</h3>
+                                <ul class="sw-list" id="strengths-list">
+                                    <li class="sw-item strength">
+                                        <i data-lucide="check-circle-2"></i>
+                                        <span>No assessment data yet. Start a practice session to generate insights.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 15px; font-weight:700; margin-bottom: 12px; color: var(--color-warning);">Focus Areas</h3>
+                                <ul class="sw-list" id="weaknesses-list">
+                                    <li class="sw-item weakness">
+                                        <i data-lucide="alert-circle"></i>
+                                        <span>Practice additional sessions to outline specific skills needing refinement.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. PRACTICE VIEW -->
+            <section class="view-container" id="view-practice">
+                <div class="setup-container" id="practice-setup-screen">
+                    <div class="glass-card glow-primary setup-card">
+                        <h2 style="font-size: 22px; font-weight: 800; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 12px;">Configure Practice Session</h2>
+                        
+                        <!-- Role Choice -->
+                        <div class="form-group">
+                            <label class="form-label">Select Target Role</label>
+                            <div class="role-grid" id="role-selection-grid">
+                                <div class="role-option selected" data-role="software-engineer">
+                                    <i data-lucide="code-2"></i>
+                                    <span class="role-name">Software Engineer</span>
+                                </div>
+                                <div class="role-option" data-role="product-manager">
+                                    <i data-lucide="briefcase"></i>
+                                    <span class="role-name">Product Manager</span>
+                                </div>
+                                <div class="role-option" data-role="data-scientist">
+                                    <i data-lucide="database"></i>
+                                    <span class="role-name">Data Scientist</span>
+                                </div>
+                                <div class="role-option" data-role="ux-designer">
+                                    <i data-lucide="palette"></i>
+                                    <span class="role-name">UX Designer</span>
+                                </div>
+                                <div class="role-option" data-role="custom">
+                                    <i data-lucide="user-plus"></i>
+                                    <span class="role-name">Custom Role</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custom Role Input -->
+                        <div class="form-group" id="custom-role-input-group" style="display: none;">
+                            <label class="form-label" for="custom-role-field">Enter Custom Role Title</label>
+                            <input type="text" class="input-field" id="custom-role-field" placeholder="e.g., Cloud Architect, Devops Engineer">
+                        </div>
+
+                        <!-- Difficulty Selection -->
+                        <div class="form-group">
+                            <label class="form-label">Interview Difficulty</label>
+                            <div class="btn-group" id="difficulty-btn-group">
+                                <button class="btn-selector selected" data-difficulty="junior">Junior</button>
+                                <button class="btn-selector" data-difficulty="mid">Mid-Level</button>
+                                <button class="btn-selector" data-difficulty="senior">Senior</button>
+                            </div>
+                        </div>
+
+                        <!-- Topic Type Selection -->
+                        <div class="form-group">
+                            <label class="form-label">Question Style</label>
+                            <div class="btn-group" id="style-btn-group">
+                                <button class="btn-selector selected" data-style="behavioral">Behavioral (STAR)</button>
+                                <button class="btn-selector" data-style="technical">Technical Concept</button>
+                                <button class="btn-selector" data-style="system-design">System Design</button>
+                            </div>
+                        </div>
+
+                        <!-- Question Count -->
+                        <div class="form-group">
+                            <label class="form-label" for="question-count-slider">Number of Questions: <span id="question-count-val" style="color: var(--color-primary); font-weight: 700;">3</span></label>
+                            <input type="range" id="question-count-slider" class="accent-slider" min="1" max="10" value="3" style="margin-top: 8px;">
+                        </div>
+
+                        <!-- Launch Button -->
+                        <button class="btn-action primary" id="btn-start-practice" style="margin-top: 10px;">
+                            <i data-lucide="zap"></i>
+                            <span>Generate Questions</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Question Screen -->
+                <div class="practice-container" id="practice-active-screen">
+                    <div class="session-header">
+                        <div class="badge-info">
+                            <span class="badge primary" id="active-role-badge">Software Engineer</span>
+                            <span class="badge secondary" id="active-diff-badge">Mid-Level</span>
+                        </div>
+                        <span id="active-progress-text" style="font-weight: 600; font-size: 14px;">Question 1 of 3</span>
+                    </div>
+
+                    <!-- Question Container -->
+                    <div class="glass-card glow-accent question-card">
+                        <div class="question-meta">
+                            <span id="active-category-label">Technical Concept</span>
+                            <span id="active-timer-top">00:00</span>
+                        </div>
+                        <div class="question-text" id="active-question-text">
+                            How do you implement caching to optimize performance in a multi-tier database application?
+                        </div>
+                        <div class="question-tip" id="active-question-tip">
+                            Tip: Explain cache invalidation strategies (Write-through, Write-around, Cache-aside) and LRU policies.
+                        </div>
+                    </div>
+
+                    <!-- Answer Input & Timer Widget Grid -->
+                    <div class="answer-grid">
+                        <div class="glass-card answer-input-box">
+                            <label class="form-label" for="user-answer-textarea">Your Answer</label>
+                            <textarea id="user-answer-textarea" class="textarea-field" placeholder="Type your answer here, or click 'Dictate Answer' below to speak your response..."></textarea>
+                            <div class="input-controls">
+                                <button class="btn-voice" id="btn-dictate-voice">
+                                    <i data-lucide="mic"></i>
+                                    <span id="voice-btn-text">Dictate Answer</span>
+                                </button>
+                                <span class="char-counter" id="char-counter-text">0 characters</span>
+                            </div>
+                        </div>
+
+                        <!-- Timer circular interface -->
+                        <div class="glass-card timer-widget">
+                            <span class="form-label">Answer Timer</span>
+                            <div class="timer-circle">
+                                <svg width="140" height="140">
+                                    <circle class="bg-ring" cx="70" cy="70" r="60"></circle>
+                                    <circle class="progress-ring" id="timer-progress-ring" cx="70" cy="70" r="60"></circle>
+                                </svg>
+                                <span class="timer-value" id="timer-display">00:00</span>
+                            </div>
+                            <div class="timer-controls">
+                                <button class="btn-mini" id="btn-timer-pause" title="Pause Timer">
+                                    <i data-lucide="pause" id="timer-pause-icon"></i>
+                                </button>
+                                <button class="btn-mini" id="btn-timer-reset" title="Reset Timer">
+                                    <i data-lucide="rotate-ccw"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div style="display: flex; justify-content: space-between;">
+                        <button class="btn-action secondary" id="btn-quit-session">Quit Session</button>
+                        <button class="btn-action primary" id="btn-submit-answer">
+                            <span>Submit Answer</span>
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Self Rating & Evaluation Screen -->
+                <div class="practice-container" id="practice-evaluation-screen">
+                    <div class="session-header">
+                        <span style="font-weight: 700; font-size: 18px;">Question Assessment</span>
+                        <span id="eval-progress-text" style="font-weight: 600; font-size: 14px; color: var(--color-text-mid);">Question 1 of 3</span>
+                    </div>
+
+                    <div class="evaluation-panel active">
+                        <!-- Side by Side Answer Comparison -->
+                        <div class="comparison-box">
+                            <div class="comparison-pane">
+                                <span class="pane-title">Your Response</span>
+                                <div class="pane-content" id="eval-user-answer-display">
+                                    No answer supplied.
+                                </div>
+                            </div>
+                            <div class="comparison-pane">
+                                <span class="pane-title" id="eval-model-title">Model Answer & Assessment Guide</span>
+                                <div class="pane-content" id="eval-model-answer-display">
+                                    Loading standard criteria...
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rating Panel -->
+                        <div class="glass-card ratings-box glow-primary">
+                            <!-- Sliders -->
+                            <div class="rating-sliders">
+                                <div class="slider-group">
+                                    <div class="slider-header">
+                                        <span>Structure & Flow (STAR method)</span>
+                                        <span class="slider-val" id="val-rating-structure">3/5</span>
+                                    </div>
+                                    <input type="range" class="accent-slider" id="slider-structure" min="1" max="5" value="3">
+                                </div>
+                                <div class="slider-group">
+                                    <div class="slider-header">
+                                        <span>Technical Depth & Concepts</span>
+                                        <span class="slider-val" id="val-rating-depth">3/5</span>
+                                    </div>
+                                    <input type="range" class="accent-slider" id="slider-depth" min="1" max="5" value="3">
+                                </div>
+                                <div class="slider-group">
+                                    <div class="slider-header">
+                                        <span>Communication & Clarity</span>
+                                        <span class="slider-val" id="val-rating-clarity">3/5</span>
+                                    </div>
+                                    <input type="range" class="accent-slider" id="slider-clarity" min="1" max="5" value="3">
+                                </div>
+                            </div>
+
+                            <!-- Star Score -->
+                            <div class="star-rating-widget">
+                                <span style="font-size: 13px; font-weight: 700; color: var(--color-text-high);">Overall Readiness Rating</span>
+                                <div class="stars-container" id="stars-container-row">
+                                    <button class="star-btn active" data-index="1">&#9733;</button>
+                                    <button class="star-btn active" data-index="2">&#9733;</button>
+                                    <button class="star-btn active" data-index="3">&#9733;</button>
+                                    <button class="star-btn" data-index="4">&#9733;</button>
+                                    <button class="star-btn" data-index="5">&#9733;</button>
+                                </div>
+                                <span id="star-score-text" style="font-size: 14px; font-weight: 800; color: #fbbf24; margin-top: 4px;">3.0 / 5.0</span>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div style="display: flex; justify-content: flex-end; gap: 16px;">
+                            <button class="btn-action primary" id="btn-next-question">
+                                <span id="btn-next-text">Next Question</span>
+                                <i data-lucide="chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. SESSION HISTORY VIEW -->
+            <section class="view-container" id="view-history">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <span style="font-size: 14px; color: var(--color-text-mid);" id="history-sessions-count">0 saved practice sessions available.</span>
+                    <button class="btn-action secondary" id="btn-clear-history-all" style="padding: 8px 16px; font-size: 13px;">Clear All Logs</button>
+                </div>
+
+                <!-- Scrollable history list container -->
+                <div class="history-list" id="history-logs-list">
+                    <div class="empty-state">
+                        <i data-lucide="archive-x"></i>
+                        <h3 style="font-size: 18px; font-weight: 700; color: var(--color-text-high);">No Practice Sessions Logged</h3>
+                        <p style="font-size: 14px; max-width: 400px; margin: 0 auto;">Your evaluated sessions will appear here automatically. Head over to the Practice Hub to launch your first session.</p>
+                        <button class="btn-action primary" id="btn-history-empty-action" style="padding: 10px 20px; font-size: 14px;">Go to Practice Hub</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. SETTINGS VIEW -->
+            <section class="view-container" id="view-settings">
+                <div style="max-width: 700px; margin: 0 auto;">
+                    
+                    <!-- Optional Gemini API panel -->
+                    <div class="glass-card glow-primary settings-section">
+                        <h2 class="settings-section-title">
+                            <i data-lucide="cpu" style="vertical-align: middle; margin-right: 8px; color: var(--color-primary);"></i>Gemini AI Core Integration
+                        </h2>
+                        <p style="font-size: 14px; color: var(--color-text-mid); line-height: 1.6; margin-bottom: 12px;">
+                            Unleash personalized question generation and AI analysis! Input your Gemini API key to query live models (`gemini-1.5-flash`) for real-time assessments and tips tailored specifically to your responses.
+                        </p>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="settings-api-key-input">Gemini API Key</label>
+                            <input type="password" class="input-field" id="settings-api-key-input" placeholder="AIzaSy...">
+                        </div>
+                        
+                        <div class="form-group" style="flex-direction: row; align-items: center; justify-content: space-between; margin-top: 10px;">
+                            <div>
+                                <label class="form-label" style="margin: 0; cursor: pointer;" for="settings-api-toggle">Use Gemini Live API Mode</label>
+                                <span class="form-desc" style="display: block;">When enabled, queries Gemini. Otherwise, falls back to the high-quality local question bank.</span>
+                            </div>
+                            <input type="checkbox" id="settings-api-toggle" style="width: 20px; height: 20px; accent-color: var(--color-primary); cursor: pointer;">
+                        </div>
+                        
+                        <button class="btn-action primary" id="btn-save-api-key" style="margin-top: 10px; width: fit-content; padding: 10px 20px; font-size: 14px;">
+                            Save Settings
+                        </button>
+                    </div>
+
+                    <!-- Voice Dictation configuration -->
+                    <div class="glass-card glow-accent settings-section">
+                        <h2 class="settings-section-title">
+                            <i data-lucide="mic" style="vertical-align: middle; margin-right: 8px; color: var(--color-accent);"></i>Speech & Recognition
+                        </h2>
+                        <div class="form-group">
+                            <label class="form-label" for="settings-voice-lang">Dictation Language</label>
+                            <select class="input-field" id="settings-voice-lang" style="background-color: var(--color-bg-base); cursor: pointer;">
+                                <option value="en-US">English (United States)</option>
+                                <option value="en-GB">English (United Kingdom)</option>
+                                <option value="es-ES">Spanish (Spain)</option>
+                                <option value="fr-FR">French (France)</option>
+                                <option value="de-DE">German (Germany)</option>
+                                <option value="ja-JP">Japanese (Japan)</option>
+                            </select>
+                            <span class="form-desc">Select the default dialect utilized by the browser voice typing helper.</span>
+                        </div>
+                    </div>
+
+                    <!-- Factory reset details -->
+                    <div class="glass-card settings-section" style="border-color: rgba(239, 68, 68, 0.25);">
+                        <h2 class="settings-section-title" style="color: var(--color-danger); border-bottom-color: rgba(239, 68, 68, 0.2);">
+                            <i data-lucide="alert-triangle" style="vertical-align: middle; margin-right: 8px;"></i>Danger Zone
+                        </h2>
+                        <p style="font-size: 14px; color: var(--color-text-mid); margin-bottom: 16px;">
+                            These actions are permanent. Ensure you have backed up any necessary session metrics before deleting data.
+                        </p>
+                        
+                        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                            <button class="btn-action secondary" id="btn-export-data" style="font-size: 14px; padding: 10px 20px;">
+                                <i data-lucide="download"></i>
+                                <span>Export History Data</span>
+                            </button>
+                            <button class="btn-action" id="btn-reset-data" style="background-color: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: var(--color-danger); font-size: 14px; padding: 10px 20px;">
+                                <i data-lucide="trash-2"></i>
+                                <span>Factory Reset Data</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+        
+    </div>
+
+    <!-- JS Logic File -->
+    <script src="app.js"></script>
+</body>
+</html>
